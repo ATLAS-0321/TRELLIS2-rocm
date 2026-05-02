@@ -471,6 +471,13 @@ class Trellis2ImageTo3DPipeline(Pipeline):
         tex_voxels = self.decode_tex_slat(tex_slat, subs)
         out_mesh = []
         for m, v in zip(meshes, tex_voxels):
+            # ROCm: release PyTorch cached VRAM so external CuMesh hipMalloc gets
+            # contiguous space (L-045: PyTorch caching allocator competes with
+            # external libs like CuMesh that bypass torch and call hipMalloc directly).
+            import gc as _gc
+            _gc.collect()
+            torch.cuda.empty_cache()
+            torch.cuda.synchronize()
             m.fill_holes()
             out_mesh.append(
                 MeshWithVoxel(
