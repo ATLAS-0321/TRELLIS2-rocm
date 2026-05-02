@@ -241,14 +241,14 @@ def to_glb(
         mask_chunk = rast_chunk[..., 3:4] > 0
         rast_chunk[..., 3:4] += i # Store face ID in alpha channel
         rast = torch.where(mask_chunk, rast_chunk, rast)
-    
+
     # Mask of valid pixels in texture
     mask = rast[0, ..., 3] > 0
-    
+
     # Interpolate 3D positions in UV space (finding 3D coord for every texel)
     pos = dr.interpolate(out_vertices.unsqueeze(0), rast, out_faces)[0][0]
     valid_pos = pos[mask]
-    
+
     # Map these positions back to the *original* high-res mesh to get accurate attributes
     # This corrects geometric errors introduced by simplification/remeshing
     _, face_id, uvw = bvh.unsigned_distance(valid_pos, return_uvw=True)
