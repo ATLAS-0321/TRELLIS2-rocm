@@ -30,7 +30,9 @@ def yaw_pitch_r_fov_to_extrinsics_intrinsics(yaws, pitchs, rs, fovs):
             torch.sin(pitch),
         ]).cuda() * r
         extr = utils3d.torch.extrinsics_look_at(orig, torch.tensor([0, 0, 0]).float().cuda(), torch.tensor([0, 0, 1]).float().cuda())
-        intr = utils3d.torch.intrinsics_from_fov_xy(fov, fov)
+        # utils3d 1.7+ renamed intrinsics_from_fov_xy(fovx, fovy) to
+        # intrinsics_from_fov(*, fov_x=, fov_y=, ...) with kw-only args.
+        intr = utils3d.torch.intrinsics_from_fov(fov_x=fov, fov_y=fov)
         extrinsics.append(extr)
         intrinsics.append(intr)
     if not is_list:
